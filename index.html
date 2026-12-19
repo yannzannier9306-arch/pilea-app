@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Application Pilea</title>
+<meta name="theme-color" content="#0F7C74">
+<meta name="description" content="Démonstration de l'application Pilea : suivi des prises de médicaments d'un proche avec le pilulier connecté.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pilea">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* Charte Pilea reprise du poster : sarcelle #0F7C74, bleu marine #17324D, orange #E8952B ; Jost pour les titres, Atkinson Hyperlegible (lisible pour les seniors) pour le texte */
+:root{color-scheme:light dark;--sand:light-dark(#ECEAE2,#0A1720);--app:light-dark(#F7F6F1,#0E1D27);--card:light-dark(#FFFFFF,#162A37);--line:light-dark(#DFDCD1,#2A4250);--ink:light-dark(#17324D,#E7EFEE);--mute:light-dark(#566673,#A2B4BE);--teal:light-dark(#0F7C74,#5CC2B6);--tsoft:light-dark(#E3F2EF,#12393A);--amber:light-dark(#8A4F07,#F2B866);--osoft:light-dark(#FBE9CF,#3A2A12);--red:light-dark(#B83A26,#F2836F);--rsoft:light-dark(#F8E1DC,#3B1D18);--deep:#0F7C74;--or:#E8952B;--frame:#0E1B26;--t:"Jost","Century Gothic",system-ui,sans-serif;--b:"Atkinson Hyperlegible","Calibri",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--sand);color:var(--ink);font:17px/1.5 var(--b);overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+h1,h2,h3{font-family:var(--t);font-weight:600;line-height:1.1;margin:0}
+p{margin:0}
+img{max-width:100%;display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+.stage{height:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr);align-items:center;gap:clamp(28px,4vw,72px);padding:24px max(4vw,24px)}
+.intro{justify-self:end;width:min(100%,520px);max-height:100%;overflow-y:auto;padding:4px}
+.brand{display:flex;align-items:center;gap:10px;font:600 22px var(--t);color:var(--teal);margin-top:8px}
+.intro h1{font-size:clamp(34px,3.6vw,48px);margin:16px 0 12px}
+.lead{color:var(--mute);max-width:46ch}
+.device{margin:22px 0 0}
+.device img{width:100%;height:auto;max-height:40vh;object-fit:contain;background:#EEEDE6;border-radius:24px 24px 0 0}
+.device figcaption{background:var(--card);padding:10px 14px;font-size:14px;color:var(--mute);border:1px solid var(--line);border-top:0;border-radius:0 0 24px 24px}
+.demo{margin-top:22px}
+.demo h2{font-size:20px;margin-bottom:10px}
+.dbtns{display:flex;flex-wrap:wrap;gap:8px}
+.dbtns button{min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:700;font-size:15px}
+.dbtns button:hover{border-color:var(--teal)}
+.small{font-size:14px;color:var(--mute);margin-top:10px}
+.link{min-height:44px;border:0;background:none;padding:0 4px;color:var(--teal);font-weight:700;text-decoration:underline}
+.phone{position:relative;width:400px;height:min(860px,100%);border:10px solid var(--frame);border-radius:46px;overflow:hidden;background:var(--app);box-shadow:0 40px 80px -30px rgb(14 27 38/.5)}
+@media (max-width:979px){.stage{display:block;padding:0}.intro{display:none}.phone{width:100%;max-width:560px;height:100%;margin:0 auto;border:0;border-radius:0;box-shadow:none}}
+</style>
+<div class="stage">
+<aside class="intro" aria-label="Présentation de la démonstration">
+<div class="brand"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M16 18v12" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="11" r="9.5" fill="currentColor"/><circle cx="16" cy="11" r="2.2" fill="var(--sand)"/></svg><span>Pilea</span></div>
+<h1>Application Pilea</h1>
+<p class="lead">Ce que voit la famille de Jeanne, 82 ans, sur son téléphone : les prises du jour, les alertes d'oubli, le rouleau de sachets et les réglages. Une vue en gros caractères sert à Jeanne elle-même.</p>
+<figure class="device"><img src="appareil.jpg" alt="Le pilulier Pilea : un boîtier blanc dont l'écran affiche 08:00, prise du matin, un bouton rond et un sachet qui sort du bac ; un rouleau de sachets posé à côté." width="690" height="760"><figcaption>L'appareil : le rouleau de 14 jours sous le capot, l'écran, le bouton et le bac où sort le sachet.</figcaption></figure>
+<section class="demo" aria-labelledby="demo-t">
+<h2 id="demo-t">Simuler un événement</h2>
+<div class="dbtns"><button data-a="simHeure">C'est l'heure d'une prise</button><button data-a="simPrise">Prise confirmée</button><button data-a="simOubli">Oubli</button><button data-a="simRoll">Rouleau presque vide</button><button data-a="simNet">Perte du réseau</button></div>
+<p class="small">La démonstration suit l'heure de votre ordinateur : prises à 08:00, 12:00 et 19:00. Personnes, ordonnance et numéros fictifs.</p>
+<button class="link" data-a="reset">Réinitialiser la démonstration</button>
+</section>
+</aside>
+
+<style>
+.app,.push,.sheet{font-size:calc(17px * var(--z,1))}
+.app{height:100%;display:flex;flex-direction:column}
+.pv{height:100%;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 8px;padding-top:max(14px,env(safe-area-inset-top))}
+.logo{display:flex;align-items:center;gap:8px;font:600 1.3em var(--t);color:var(--teal)}
+.chip{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-size:.8em;font-weight:700}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal)}.dot.off{background:var(--or)}
+.main{flex:1;overflow-y:auto;padding:4px 16px 28px;overscroll-behavior:contain}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;border-top:1px solid var(--line);background:var(--card);padding:6px 6px max(8px,env(safe-area-inset-bottom))}
+.tabs button{position:relative;display:grid;justify-items:center;gap:2px;min-height:54px;padding:6px 0;border:0;border-radius:14px;background:none;color:var(--mute);font-size:.76em}
+.tabs button[aria-current=page]{color:var(--teal);font-weight:700;background:var(--tsoft)}
+.tabs svg{width:24px;height:24px}
+.badge{position:absolute;top:3px;left:calc(50% + 5px);min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--red);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.app h2{font-size:1.65em;margin:.35em 0 .15em}
+.app h3{font-size:1.1em;margin:1.4em 0 .6em}
+.sub{color:var(--mute);font-size:.86em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px}
+.note{font-size:.78em;color:var(--mute);margin-top:18px;text-align:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;text-decoration:none}
+.btn.pri{background:var(--deep);border-color:var(--deep);color:#fff}
+.btn.wide{width:100%;margin-top:12px}
+.btn svg{width:20px;height:20px;flex:none}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+</style>
+<div class="phone" id="phone">
+<div class="app" id="app"><p style="padding:24px">Chargement de l'application…</p></div>
+<div class="push" id="push" role="status" aria-live="polite" data-a="pushGo" hidden></div>
+<div id="sheet"></div>
+</div>
+</div>
+
+<style>
+.hero{border-radius:24px;padding:18px;margin-top:10px;background:var(--deep);color:#fff}
+.hero.warn{background:var(--or);color:#22170a}
+.hero.bad{background:#B83A26;color:#fff}
+.hero .k{font-size:.8em;font-weight:700;opacity:.9}
+.app .hero h2{font-size:1.4em;margin:.2em 0 .35em}
+.hero p{font-size:.95em}
+.btn.on{background:#fff;border-color:#fff;color:#17324D}
+.btn.ghost{background:transparent;border-color:rgb(255 255 255/.65);color:inherit}
+.day{list-style:none;margin:0;padding:0}
+.dose{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.dose:last-child{border-bottom:0}
+.ico{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ico svg{width:22px;height:22px}
+.ico.pris,.ico.ok{background:var(--tsoft);color:var(--teal)}
+.ico.retard,.ico.attente,.ico.rouleau,.ico.appareil{background:var(--osoft);color:var(--amber)}
+.ico.oubli{background:var(--rsoft);color:var(--red)}
+.ico.avenir,.ico.info{background:var(--app);color:var(--mute);border:1.5px dashed var(--line)}
+.ico.info{border-style:solid}
+.tt{font:600 1.05em var(--t)}
+.tag{font-size:.78em;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.tag.pris{background:var(--tsoft);color:var(--teal)}.tag.retard,.tag.attente{background:var(--osoft);color:var(--amber)}.tag.oubli{background:var(--rsoft);color:var(--red)}.tag.avenir{color:var(--mute);border:1px solid var(--line)}.tag.new{background:var(--deep);color:#fff}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.mini{display:grid;gap:1px;align-content:start;text-align:left;border:1px solid var(--line);border-radius:20px;background:var(--card);padding:14px}
+.num{font:700 2em/1.05 var(--t);color:var(--teal)}
+.bar{display:block;height:8px;border-radius:4px;background:var(--app);border:1px solid var(--line);overflow:hidden;margin:6px 0 2px}
+.bar i{display:block;height:100%;background:var(--teal)}
+.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.quick .btn{flex-direction:column;gap:4px;min-height:76px;padding:8px 4px;font-size:.78em;text-align:center}
+</style>
+<style>
+.big2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.big2 b{font:700 3.1em/1 var(--t);color:var(--teal)}
+.grid{display:grid;grid-template-columns:3.2em repeat(14,minmax(0,1fr));gap:3px;align-items:center;font-size:.76em}
+.grid .dl{text-align:center;color:var(--mute);line-height:1.15}
+.grid .rl{color:var(--mute);font-weight:700}
+.cell{aspect-ratio:1;border-radius:5px;display:grid;place-items:center;font-weight:700;color:#fff}
+.cell.pris{background:var(--deep)}.cell.retard{background:var(--or)}.cell.oubli{background:#B83A26}.cell.attente{background:var(--osoft);box-shadow:inset 0 0 0 2px var(--or)}.cell.avenir{box-shadow:inset 0 0 0 1.5px var(--line)}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:.8em;color:var(--mute)}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.bars{display:grid;gap:12px}
+.br{display:grid;grid-template-columns:8.6em minmax(0,1fr) 3.3em;gap:10px;align-items:center;font-size:.9em}
+.br b{text-align:right}
+.track{height:12px;border-radius:6px;background:var(--app);border:1px solid var(--line);overflow:hidden}
+.track i{display:block;height:100%;background:var(--teal)}
+.alist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
+.al{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.at{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.al p{font-size:.92em;margin-top:2px}
+.al .btn{min-height:44px;padding:0 12px;font-size:.88em}
+.dcard{margin-top:10px}
+.dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.meds{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.meds li{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:12px;background:var(--app);font-size:.92em}
+.roll{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));grid-template-rows:repeat(3,auto);grid-auto-flow:column;gap:3px;margin:4px 0 14px}
+.s{aspect-ratio:3/4;border-radius:3px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--teal)}
+.s.u{background:var(--line);box-shadow:none}
+.s.n{box-shadow:inset 0 0 0 2.5px var(--or)}
+.facts{display:grid;gap:8px}
+.fact{display:flex;justify-content:space-between;gap:12px;font-size:.92em}
+.fact b{text-align:right}
+.pic{background:#EEEDE6;border-radius:16px;overflow:hidden;margin-bottom:12px}
+.pic img{max-height:260px;margin:auto}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:10px;font-size:.94em}
+.steps li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}
+.steps li::before{counter-increment:s;content:counter(s);width:30px;height:30px;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center;font:700 .9em var(--t)}
+</style>
+<style>
+.who{display:flex;align-items:center;gap:12px;margin-top:10px}
+.av{width:48px;height:48px;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center;font:700 1.2em var(--t);flex:none}
+.lab{font-size:.82em;font-weight:700;color:var(--mute);margin:14px 0 6px}
+.card>.lab:first-child{margin-top:0}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;border-radius:14px;background:var(--app);border:1px solid var(--line)}
+.seg button{min-height:44px;border:0;border-radius:10px;background:none;font-weight:700;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--teal);box-shadow:0 1px 3px rgb(0 0 0/.18)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-of-type{border-bottom:0}
+.row b{text-align:right}
+.sws{display:flex;gap:12px;align-items:center;flex:none}
+.swl{display:grid;justify-items:center;gap:3px;font-size:.78em;color:var(--mute);cursor:pointer;min-width:50px}
+.sw{appearance:none;width:50px;height:30px;border-radius:15px;background:var(--line);position:relative;flex:none;margin:0;cursor:pointer;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.3);transition:transform .2s}
+.sw:checked{background:var(--deep)}.sw:checked::after{transform:translateX(20px)}
+.price b{font:700 2.1em var(--t);color:var(--teal)}
+.ticks{padding-left:1.2em;margin:8px 0;display:grid;gap:4px}
+.app .dbtns button{font-size:.82em}
+.pv .main{font-size:1.2em}
+.pv .date{color:var(--mute);margin-top:4px;font-size:.9em}
+.pv h2{font-size:1.9em}
+.next{margin-top:14px;border-radius:26px;padding:20px;background:var(--deep);color:#fff}
+.next.now{background:var(--or);color:#22170a}
+.next .big{display:block;font:700 3.3em/1 var(--t);margin:.12em 0 .15em}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{display:grid;justify-items:center;gap:4px;padding:12px 4px;border-radius:20px;background:var(--card);border:2px solid var(--line);text-align:center;font-size:.82em}
+.tile.pris,.tile.retard{border-color:var(--teal)}.tile.oubli{border-color:var(--red)}.tile.attente{border-color:var(--or)}
+.pacts{display:grid;gap:10px;margin-top:16px}
+.pbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:64px;padding:0 14px;border-radius:18px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:1em}
+.pbtn.pri{background:#fff;border-color:#fff;color:#22170a;margin-top:12px}
+.pbtn svg{width:26px;height:26px;flex:none}
+.ob{height:100%;display:flex;flex-direction:column;padding:12px 20px max(20px,env(safe-area-inset-bottom));overflow-y:auto}
+.ob .pic{border-radius:28px;margin:4px 0 18px}
+.ob .pic img{max-height:34vh}
+.app .ob h2{font-size:1.75em;margin:.3em 0 .45em}
+.ob .grow{flex:1}
+.ob ul{padding-left:1.2em;display:grid;gap:8px;margin:12px 0}
+.skip{align-self:flex-end;min-height:44px;border:0;background:none;color:var(--mute);text-decoration:underline}
+.obtop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.obtop .skip{align-self:auto}
+.bk{display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:44px;min-height:44px;border:0;border-radius:99px;background:none;color:var(--ink);font-weight:700}
+.bk:active{background:var(--tsoft)}
+.bk svg{width:26px;height:26px;flex:none}
+.obtop .bk{padding:0 14px 0 4px;margin-left:-6px;font-size:1em}
+.dots{display:flex;gap:6px;justify-content:center;margin:16px 0 4px}
+.dots i{width:8px;height:8px;border-radius:4px;background:var(--line)}.dots i.on{width:22px;background:var(--teal)}
+.field{display:grid;gap:6px;margin-top:16px;font-weight:700}
+.field input{min-height:54px;font-size:16px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-weight:400;letter-spacing:.05em}
+.push{position:absolute;left:10px;right:10px;top:10px;z-index:30;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;padding:12px 14px;border-radius:20px;background:var(--card);border:1px solid var(--line);box-shadow:0 18px 40px -14px rgb(0 0 0/.45);cursor:pointer;animation:drop .3s ease}
+.push[hidden]{display:none}
+.push b{display:block;line-height:1.25}.push p{font-size:.88em;color:var(--mute);margin-top:2px}
+@keyframes drop{from{transform:translateY(-16px);opacity:0}}
+.scrim{position:absolute;inset:0;z-index:20;display:flex;align-items:flex-end;background:rgb(8 18 26/.5)}
+.sheet{width:100%;max-height:88%;overflow-y:auto;border-radius:26px 26px 0 0;background:var(--card);padding:22px 18px max(18px,env(safe-area-inset-bottom));animation:up .25s ease}
+.sheet h3{font-size:1.3em;margin:0 0 6px}
+.sheet .field{margin-top:12px}
+.sheet.big{max-height:92%;outline:0}
+.sheet .bil h4{font:600 1em var(--t);margin:18px 0 8px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 6px}
+.kpis div{display:grid;gap:2px;padding:10px;border-radius:14px;background:var(--app);border:1px solid var(--line)}
+.kpis b{font:700 1.7em/1 var(--t);color:var(--teal)}
+.kpis span{font-size:.78em;color:var(--mute)}
+.tbl{width:100%;border-collapse:collapse;font-size:.9em}
+.tbl th,.tbl td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right}
+.tbl th:first-child,.tbl thead th{font-weight:700}
+.tbl th:first-child{text-align:left}
+.tbl thead th{color:var(--mute);font-size:.84em}
+.evts,.ttt{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.evts li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center}
+.evts .ico{width:36px;height:36px}
+.ttt li{font-size:.92em}
+.sfoot{position:sticky;bottom:calc(-1 * max(18px, env(safe-area-inset-bottom)));display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px;margin:16px -18px calc(-1 * max(18px, env(safe-area-inset-bottom)));padding:12px 18px max(14px, env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+.tel{font:700 1.6em var(--t);margin:12px 0 4px;letter-spacing:.02em}
+.opts{display:grid;gap:8px;margin-top:12px}
+@keyframes up{from{transform:translateY(24px);opacity:.4}}
+</style>
+<noscript><p style="padding:24px">Cette application a besoin de JavaScript.</p></noscript>
+
+<script>
+{
+/* ---------- Outils ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const pad = n => String(n).padStart(2, '0');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const MC = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+
+/* Icônes au trait (SVG), sans emoji */
+const sv = p => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const I = {
+  home: sv('<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>'),
+  chart: sv('<path d="M4 20v-9M10 20V5M16 20v-6M3 20h18"/>'),
+  bell: sv('<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'),
+  ring: sv('<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M2 5.5 4 7M22 5.5 20 7"/>'),
+  roll: sv('<circle cx="8" cy="12" r="5"/><circle cx="8" cy="12" r="1.5"/><path d="M8 7h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H8"/>'),
+  user: sv('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.6-4 4.6-6 8-6s6.4 2 8 6"/>'),
+  phone: sv('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>'),
+  check: sv('<path d="M20 6 9 17l-5-5"/>'),
+  x: sv('<path d="M18 6 6 18M6 6l12 12"/>'),
+  clock: sv('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+  info: sv('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'),
+  signal: sv('<path d="M3 20h.01M8 20v-4M13 20v-8M18 20V8"/><path d="m3 3 18 18"/>'),
+  speaker: sv('<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>'),
+  help: sv('<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>'),
+  plus: sv('<path d="M12 5v14M5 12h14"/>'),
+  back: sv('<path d="m15 18-6-6 6-6"/>'),
+  send: sv('<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>'),
+  nurse: sv('<path d="M5 3v6a5 5 0 0 0 10 0V3"/><path d="M10 14v2a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="12" r="2"/>'),
+  cross: sv('<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>')
+};
+const LOGO = '<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M16 18v12" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="11" r="9.5" fill="currentColor"/><circle cx="16" cy="11" r="2.2" fill="var(--app)"/></svg>';
+
+/* ---------- Données fictives de la démonstration ---------- */
+const DOSES = [
+  {id: 'matin', nom: 'Matin', h: 8, meds: [['Amlodipine 5 mg', 'tension'], ['Bisoprolol 2,5 mg', 'cœur'], ['Acide acétylsalicylique 75 mg', 'cœur'], ['Metformine 500 mg', 'diabète']]},
+  {id: 'midi', nom: 'Midi', h: 12, meds: [['Metformine 500 mg', 'diabète']]},
+  {id: 'soir', nom: 'Soir', h: 19, meds: [['Metformine 500 mg', 'diabète'], ['Atorvastatine 20 mg', 'cholestérol']]}
+];
+/* Numéros pris dans les plages que l'Arcep réserve à la fiction (01 99 00 et 06 39 98) */
+const DIR = {
+  jeanne: {nom: 'Jeanne Martin', role: 'Votre mère, 82 ans', tel: '01 99 00 41 27'},
+  sophie: {nom: 'Sophie Martin', role: 'Fille de Jeanne · vous', roleP: 'Votre fille', tel: '06 39 98 52 18'},
+  marc: {nom: 'Marc Martin', role: 'Fils de Jeanne', roleP: 'Votre fils', tel: '06 39 98 63 09'},
+  claire: {nom: 'Claire Duval', role: 'Infirmière libérale', roleP: 'Votre infirmière', tel: '06 39 98 74 55'},
+  pharma: {nom: 'Pharmacie de la Vallée', role: 'Prépare les rouleaux de Jeanne', tel: '01 99 00 85 30'},
+  medecin: {nom: 'Dr Paul Bernard', role: 'Médecin traitant', tel: '01 99 00 96 12'}
+};
+
+/* ---------- État (gardé dans ce navigateur, et à travers les mises à jour de la page) ---------- */
+const KEY = 'pilea-demo-v1';
+const BASE = () => ({v: 1, onboarded: false, role: 'proche', tab: 'accueil', z: 1, delai: 30, escalade: true, mes: false,
+  canaux: {sophie: {app: true, sms: true}, marc: {app: false, sms: true}, claire: {app: false, sms: true}},
+  ov: {}, lus: [], extra: [], rollLow: false, rollLowAt: 0, bilanAt: 0, offline: false, contacts: []});
+let S = BASE();
+try { const raw = localStorage.getItem(KEY); if (raw) S = {...BASE(), ...JSON.parse(raw)}; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+/* ---------- Dates (heure locale) ---------- */
+const today0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const dkey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const hm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const jour = d => `${JOURS[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]}`;
+const jc = d => `${d.getDate()} ${MC[d.getMonth()]}`;
+const fp = t => t.endsWith('.') ? t : t + '.';   /* point final sans doubler celui de « déc. » */
+const rel = d => {
+  const n = Math.round((new Date(d).setHours(0, 0, 0, 0) - today0().getTime()) / 864e5);
+  return n === 0 ? "aujourd'hui" : n === -1 ? 'hier' : n === 1 ? 'demain' : `${JOURS[d.getDay()]} ${jc(d)}`;
+};
+const nomDose = d => d.nom.toLowerCase();
+
+/* Tirage pseudo-aléatoire stable : le même jour donne toujours le même historique */
+const rnd = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 13; h = Math.imul(h, 1540483477); h ^= h >>> 15; return (h >>> 0) / 4294967296; };
+
+/* État d'une prise : off = décalage en jours (0 = aujourd'hui) */
+function etat(off, d) {
+  const day = addDays(today0(), off), k = dkey(day) + '|' + d.id;
+  const t = new Date(day); t.setHours(d.h, 0, 0, 0);
+  const o = S.ov[k];
+  if (o) return {...o, t, k};
+  const m = Math.floor(rnd(k + 'm') * 12);
+  if (off < 0) {
+    if (off === -3 && d.id === 'soir') return {st: 'oubli', t, k};
+    if (off === -5 && d.id === 'matin') return {st: 'retard', min: 42, t, k};
+    const r = rnd(k);
+    if (r < 0.012) return {st: 'oubli', t, k};
+    if (r < 0.06) return {st: 'retard', min: 20 + Math.floor(rnd(k + 'r') * 30), t, k};
+    return {st: 'pris', min: m, t, k};
+  }
+  const now = Date.now();
+  if (now < t.getTime()) return {st: 'avenir', t, k};
+  if (now < t.getTime() + m * 60000) return {st: 'attente', t, k};
+  return {st: 'pris', min: m, t, k};
+}
+const prisA = e => new Date(e.t.getTime() + (e.min || 0) * 60000);
+const alerteA = e => new Date(e.t.getTime() + S.delai * 60000);
+const auj = () => DOSES.map(d => ({d, e: etat(0, d)}));
+
+function prochaine() {
+  for (const d of DOSES) {
+    const e = etat(0, d);
+    if (e.st === 'avenir' || e.st === 'attente') return {d, e, quand: {matin: 'ce matin', midi: 'ce midi', soir: 'ce soir'}[d.id]};
+  }
+  return {d: DOSES[0], e: etat(1, DOSES[0]), quand: 'demain matin'};
+}
+
+function stats(a, b) {
+  let n = 0, ok = 0, heure = 0, oub = 0, ret = 0;
+  for (let off = a; off <= b; off++) for (const d of DOSES) {
+    const e = etat(off, d);
+    if (e.st === 'avenir' || e.st === 'attente') continue;
+    n++;
+    if (e.st === 'oubli') oub++; else { ok++; if (e.st === 'pris') heure++; else ret++; }
+  }
+  return {n, ok, oub, ret, pct: n ? Math.round(ok / n * 100) : 100, pctH: n ? Math.round(heure / n * 100) : 100};
+}
+
+/* Rouleau en cours : 14 jours, 3 sachets par jour, 42 sachets. Posé il y a 9 jours ;
+   la simulation « presque vide » le fait poser il y a 12 jours, pour que les dates et le nombre de sachets restent cohérents. */
+function rouleau() {
+  const age = S.rollLow ? 12 : 9;
+  const debut = addDays(today0(), -age), fin = addDays(debut, 14);
+  let used = 3 * age;
+  for (const d of DOSES) if (etat(0, d).st !== 'avenir') used++;
+  return {debut, fin, pret: addDays(debut, 13), reste: 42 - used, used};
+}
+
+function alertes() {
+  const L = [];
+  for (let off = -13; off <= 0; off++) for (const d of DOSES) {
+    const e = etat(off, d);
+    if (e.st === 'oubli') {
+      const a = alerteA(e), b = new Date(a.getTime() + 15 * 60000);
+      L.push({id: 'o' + e.k, type: 'oubli', when: a.getTime(), k: e.k, regle: !!e.regle,
+        titre: `Prise du ${nomDose(d)} non confirmée`,
+        texte: `${cap(rel(e.t))}, Jeanne n'a pas confirmé sa prise de ${hm(e.t)}. Vous avez été prévenue à ${hm(a)}${S.escalade ? `, puis Claire, son infirmière, à ${hm(b)}` : ''}.${e.regle ? ' Vous avez vérifié auprès de Jeanne.' : ''}`});
+    } else if (e.st === 'retard' && e.min > S.delai) {
+      const p = prisA(e);
+      L.push({id: 'r' + e.k, type: 'retard', when: p.getTime(), titre: 'Prise confirmée en retard',
+        texte: `${cap(rel(e.t))}, la prise de ${hm(e.t)} a été confirmée à ${hm(p)}, ${e.min} minutes après l'heure. Vous aviez été prévenue à ${hm(alerteA(e))}.`});
+    }
+  }
+  const r = rouleau();
+  L.push({id: 'p' + dkey(r.debut), type: 'info', when: new Date(r.debut).setHours(10, 20), titre: 'Nouveau rouleau posé',
+    texte: `Claire a posé le rouleau du ${jc(r.debut)} au ${jc(addDays(r.fin, -1))} : 42 sachets préparés par la Pharmacie de la Vallée.`});
+  if (r.reste <= 6) L.push({id: 'l' + dkey(r.debut) + (S.rollLow ? 'd' : ''), type: 'rouleau', when: S.rollLowAt || Date.now(), titre: 'Rouleau bientôt fini',
+    texte: `Plus que ${r.reste} sachets. La Pharmacie de la Vallée prépare le prochain rouleau, que Claire posera le ${fp(jc(r.fin))}`});
+  for (const x of S.extra) L.push(x);
+  return L.sort((a, b) => b.when - a.when);
+}
+const lue = a => S.lus.includes(a.id);
+const nonLues = () => alertes().filter(a => !lue(a) && a.when > Date.now() - 2 * 864e5).length;
+
+/* ---------- Libellés ---------- */
+const LAB = {pris: 'Prise', retard: 'En retard', oubli: 'Oubli', attente: 'En attente', avenir: 'À venir'};
+const ICS = {pris: I.check, retard: I.clock, oubli: I.x, attente: I.ring, avenir: I.clock};
+const ICT = {oubli: I.x, retard: I.clock, rouleau: I.roll, info: I.info, appareil: I.signal, pris: I.check, ok: I.check, attente: I.ring};
+function detail(d, e) {
+  const n = d.meds.length, med = `${n} médicament${n > 1 ? 's' : ''}`;
+  if (e.st === 'pris') return `Confirmée à ${hm(prisA(e))} · sachet vérifié par QR code`;
+  if (e.st === 'retard') return `Confirmée à ${hm(prisA(e))}, ${e.min} min après l'heure`;
+  if (e.st === 'oubli') return `Non confirmée · alerte envoyée à ${hm(alerteA(e))}${e.regle ? ' · vous avez vérifié' : ''}`;
+  if (e.st === 'attente') return `Pilea sonne depuis ${hm(e.t)} · ${med}`;
+  return `${med} · Pilea sonnera à l'heure`;
+}
+const ligne = (d, e) => `<li class="dose"><span class="ico ${e.st}">${ICS[e.st]}</span><div><div class="tt">${d.nom} · ${hm(e.t)}</div><div class="sub">${detail(d, e)}</div></div><span class="tag ${e.st}">${LAB[e.st]}</span></li>`;
+const DEMO = '<button data-a="simHeure">C\'est l\'heure d\'une prise</button><button data-a="simPrise">Prise confirmée</button><button data-a="simOubli">Oubli</button><button data-a="simRoll">Rouleau presque vide</button><button data-a="simNet">Perte du réseau</button>';
+
+/* ---------- Écrans du proche ---------- */
+function vAccueil() {
+  const es = auj();
+  const oub = es.find(x => x.e.st === 'oubli' && !x.e.regle), vu = es.find(x => x.e.st === 'oubli' && x.e.regle), att = es.find(x => x.e.st === 'attente');
+  const fait = es.filter(x => x.e.st === 'pris' || x.e.st === 'retard').length;
+  const nx = prochaine(), r = rouleau(), st = stats(-13, 0);
+  let hero;
+  if (oub) hero = `<section class="hero bad"><p class="k">Alerte · ${hm(alerteA(oub.e))}</p><h2>Prise du ${nomDose(oub.d)} non confirmée</h2><p>Le sachet de ${hm(oub.e.t)} est sorti, mais Jeanne n'a pas appuyé sur le bouton de Pilea.${S.escalade ? ' Sans réaction de votre part, Claire, son infirmière, sera prévenue 15 minutes plus tard.' : ''}</p><div class="acts"><button class="btn on" data-a="call" data-v="jeanne">${I.phone}Appeler Jeanne</button><button class="btn ghost" data-a="regle" data-v="${oub.e.k}">J'ai vérifié</button></div></section>`;
+  else if (att) hero = `<section class="hero warn"><p class="k">En cours</p><h2>Pilea sonne pour la prise du ${nomDose(att.d)}</h2><p>Le sachet est sorti à ${hm(att.e.t)}. Sans confirmation à ${hm(alerteA(att.e))}, vous serez prévenue.</p></section>`;
+  else if (vu) hero = `<section class="hero"><p class="k">${cap(jour(new Date()))}</p><h2>Une prise manquée, vérifiée</h2><p>Vous avez vérifié la prise du ${nomDose(vu.d)} auprès de Jeanne. Prochaine : ${nx.quand}, à ${hm(nx.e.t)}.</p></section>`;
+  else hero = `<section class="hero"><p class="k">${cap(jour(new Date()))}</p><h2>Tout va bien aujourd'hui</h2><p>${fait} prise${fait > 1 ? 's' : ''} sur 3 confirmée${fait > 1 ? 's' : ''}. Prochaine : ${nx.quand}, à ${hm(nx.e.t)}.</p></section>`;
+  return `<h2>Bonjour Sophie</h2><p class="sub">Vous suivez Jeanne Martin, 82 ans</p>${hero}
+<h3>Aujourd'hui</h3><div class="card"><ul class="day">${es.map(x => ligne(x.d, x.e)).join('')}</ul></div>
+<div class="duo"><button class="mini" data-a="tab" data-v="traitement"><span class="sub">Rouleau</span><b class="num">${r.reste}</b><span>sachets restants</span><span class="bar"><i style="width:${Math.round(r.reste / 42 * 100)}%"></i></span><span class="sub">sur 42 · jusqu'au ${jc(addDays(r.fin, -1))}</span></button><button class="mini" data-a="tab" data-v="suivi"><span class="sub">14 derniers jours</span><b class="num">${st.pct} %</b><span>des prises confirmées</span><span class="bar"><i style="width:${st.pct}%"></i></span><span class="sub">${st.oub} oubli${st.oub > 1 ? 's' : ''}, ${st.ret} retard${st.ret > 1 ? 's' : ''}</span></button></div>
+<h3>Contacts rapides</h3><div class="quick"><button class="btn" data-a="call" data-v="jeanne">${I.phone}Jeanne</button><button class="btn" data-a="call" data-v="claire">${I.nurse}Claire, infirmière</button><button class="btn" data-a="call" data-v="pharma">${I.cross}Pharmacie</button></div>
+<p class="note">Démonstration : personnes, ordonnance et numéros fictifs.</p>`;
+}
+
+/* Grille des 14 derniers jours (écran Suivi et bilan du médecin) */
+function grilleHtml() {
+  const offs = Array.from({length: 14}, (_, i) => i - 13);
+  const head = '<span></span>' + offs.map(o => { const d = addDays(today0(), o); return `<span class="dl">${'DLMMJVS'[d.getDay()]}<br>${d.getDate()}</span>`; }).join('');
+  const rows = DOSES.map(d => `<span class="rl">${d.nom}</span>` + offs.map(o => { const e = etat(o, d); return `<span class="cell ${e.st}" title="${cap(jour(e.t))}, ${hm(e.t)} : ${LAB[e.st]}">${e.st === 'oubli' ? '×' : ''}</span>`; }).join('')).join('');
+  return head + rows;
+}
+
+function vSuivi() {
+  const st = stats(-13, 0), w1 = stats(-6, 0), w0 = stats(-13, -7);
+  const grille = grilleHtml();
+  const barre = (l, p) => `<div class="br"><span>${l}</span><span class="track"><i style="width:${p}%"></i></span><b>${p} %</b></div>`;
+  return `<h2>Suivi</h2><p class="sub">Prises des 14 derniers jours</p>
+<div class="card" style="margin-top:12px"><div class="big2"><b>${st.pct} %</b><span>des prises confirmées</span></div><p class="sub">${st.ok} sur ${st.n} · ${st.pctH} % à l'heure · ${st.ret} en retard · ${st.oub} oubli${st.oub > 1 ? 's' : ''}</p></div>
+<h3>Jour par jour</h3><div class="card"><div class="grid" role="img" aria-label="Grille des prises sur 14 jours : ${st.oub} oublis, ${st.ret} retards">${grille}</div><div class="key"><span><i style="background:var(--deep)"></i>à l'heure</span><span><i style="background:var(--or)"></i>en retard</span><span><i style="background:#B83A26"></i>oubli</span><span><i style="box-shadow:inset 0 0 0 1.5px var(--line)"></i>à venir</span></div></div>
+<h3>Semaine par semaine</h3><div class="card bars">${barre('Cette semaine', w1.pct)}${barre('Semaine passée', w0.pct)}</div>
+<h3>Partager</h3><div class="card"><p>${S.mes ? 'Les prises et les oublis sont aussi visibles dans Mon espace santé de Jeanne.' : 'Le partage avec Mon espace santé est désactivé (onglet Profil).'}</p>${S.bilanAt ? `<p class="sub" style="margin-top:10px">Dernier bilan envoyé le ${jc(new Date(S.bilanAt))} à ${hm(new Date(S.bilanAt))}.</p>` : ''}<button class="btn wide" data-a="partage">${I.send}Voir et envoyer le bilan au médecin</button></div>`;
+}
+
+function vAlertes() {
+  const L = alertes();
+  const html = L.map(a => `<li class="al"><span class="ico ${a.type}">${ICT[a.type] || I.info}</span><div><div class="at"><b>${esc(a.titre)}</b>${lue(a) ? '' : '<span class="tag new">Nouveau</span>'}</div><p class="sub">${cap(rel(new Date(a.when)))}, ${hm(new Date(a.when))}</p><p>${esc(a.texte)}</p>${a.type === 'oubli' && !a.regle ? `<div class="acts"><button class="btn" data-a="call" data-v="jeanne">${I.phone}Appeler Jeanne</button><button class="btn" data-a="regle" data-v="${esc(a.k)}">J'ai vérifié</button></div>` : ''}</div></li>`).join('');
+  setTimeout(() => { S.lus = [...new Set([...S.lus, ...L.map(a => a.id)])].slice(-300); save(); }, 0);
+  return `<h2>Alertes</h2><p class="sub">Les 14 derniers jours, de la plus récente à la plus ancienne</p><ul class="alist">${html}</ul>`;
+}
+
+function vTraitement() {
+  const r = rouleau();
+  const cards = DOSES.map(d => `<div class="card dcard"><div class="dh"><span class="tt">${d.nom} · ${pad(d.h)}:00</span><span class="sub">${d.meds.length} comprimé${d.meds.length > 1 ? 's' : ''}</span></div><ul class="meds">${d.meds.map(([m, p]) => `<li><span>${m}</span><span class="sub">${p}</span></li>`).join('')}</ul></div>`).join('');
+  let sachets = '';
+  for (let i = 0; i < 42; i++) sachets += `<span class="s${i < r.used ? ' u' : i === r.used ? ' n' : ''}"></span>`;
+  return `<h2>Traitement</h2><p class="sub">5 médicaments, 3 prises par jour · ordonnance fictive</p>${cards}
+<p class="note" style="text-align:left">Les horaires et le contenu des sachets suivent l'ordonnance. Pour un changement, le médecin modifie l'ordonnance et la pharmacie prépare le rouleau suivant.</p>
+<h3>Rouleau en cours</h3><div class="card"><div class="roll" role="img" aria-label="${r.reste} sachets restants sur 42">${sachets}</div><div class="facts"><div class="fact"><span>Sachets restants</span><b>${r.reste} sur 42</b></div><div class="fact"><span>Posé le</span><b>${jc(r.debut)}, par Claire</b></div><div class="fact"><span>Prochain rouleau prêt le</span><b>${jc(r.pret)}</b></div><div class="fact"><span>Préparé par</span><b>Pharmacie de la Vallée</b></div><div class="fact"><span>Pose prévue le</span><b>${jc(r.fin)}</b></div></div></div>
+<h3>Comment fonctionne Pilea</h3><div class="card"><div class="pic"><img src="appareil.jpg" alt="Le pilulier Pilea, capot ouvert sur le rouleau, et un rouleau de sachets" width="690" height="760" loading="lazy"></div><ol class="steps"><li><span><b>La pharmacie prépare</b> un rouleau de 14 jours : un sachet en papier par prise, avec son QR code.</span></li><li><span><b>Le soignant pose</b> le rouleau sous le capot, en quelques secondes.</span></li><li><span><b>Pilea distribue</b> à l'heure prévue : il lit le QR code, vérifie la dose et libère le sachet dans le bac.</span></li><li><span><b>La famille est prévenue</b> : la prise ou l'oubli remonte par carte SIM, sans WiFi.</span></li></ol></div>`;
+}
+
+function vProfil() {
+  const seg = (a, opts, cur) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button data-a="${a}" data-v="${v}" aria-pressed="${String(v) === String(cur)}">${l}</button>`).join('')}</div>`;
+  const cs = [['sophie', DIR.sophie], ['marc', DIR.marc], ['claire', DIR.claire], ...S.contacts.map(c => [c.id, c])];
+  const rows = cs.map(([id, c]) => {
+    const k = S.canaux[id] || {app: false, sms: true}, i = esc(id);
+    return `<div class="row"><div><b>${esc(c.nom)}</b><div class="sub">${esc(c.role)}</div></div><div class="sws"><label class="swl"><input type="checkbox" class="sw" id="app-${i}" data-c="canal" data-id="${i}" data-k="app"${k.app ? ' checked' : ''}>Appli</label><label class="swl"><input type="checkbox" class="sw" id="sms-${i}" data-c="canal" data-id="${i}" data-k="sms"${k.sms ? ' checked' : ''}>SMS</label></div></div>`;
+  }).join('');
+  const app = [['État', S.offline ? 'Hors réseau' : 'En ligne'], ['Batterie de secours', '78 %'], ['Réseau', 'Carte SIM 4G, sans WiFi'], ['Dernier contact', S.offline ? 'il y a 20 min' : 'il y a 2 min'], ['Numéro de série', 'PIL-29-00418'], ['Logiciel', 'version 1.3']];
+  return `<h2>Profil</h2><div class="card who"><span class="av">S</span><div><b>Sophie Martin</b><div class="sub">Fille de Jeanne · compte proche</div></div></div>
+<h3>Affichage</h3><div class="card"><p class="lab">Vue</p>${seg('role', [['proche', 'Vue proche'], ['patient', 'Vue de Jeanne']], S.role)}<p class="lab">Taille du texte</p>${seg('zoom', [[1, 'A'], [1.15, 'A+'], [1.3, 'A++']], S.z)}</div>
+<h3>Qui est prévenu en cas d'oubli</h3><div class="card">${rows}<button class="btn wide" data-a="ajout">${I.plus}Ajouter un proche</button></div>
+<div class="card" style="margin-top:10px"><p class="lab">Délai avant l'alerte</p>${seg('delai', [[15, '15 min'], [30, '30 min'], [60, '1 h']], S.delai)}<div class="row"><div><b>Prévenir l'infirmière</b><div class="sub">Si personne ne réagit dans les 15 minutes</div></div><label class="swl"><input type="checkbox" class="sw" id="escalade" data-c="escalade"${S.escalade ? ' checked' : ''}>${S.escalade ? 'Oui' : 'Non'}</label></div></div>
+<h3>Appareil</h3><div class="card">${app.map(([a, b]) => `<div class="row"><span>${a}</span><b>${b}</b></div>`).join('')}<button class="btn wide" data-a="panne">${I.help}Signaler un problème</button></div>
+<h3>Données de santé</h3><div class="card"><p>Les prises et les oublis passent par la carte SIM et sont hébergés chez un hébergeur certifié pour les données de santé (HDS). Vous choisissez qui est prévenu.</p><div class="row"><div><b>Partager avec Mon espace santé</b><div class="sub">Avec l'accord de Jeanne, désactivable à tout moment</div></div><label class="swl"><input type="checkbox" class="sw" id="mes" data-c="mes"${S.mes ? ' checked' : ''}>${S.mes ? 'Oui' : 'Non'}</label></div></div>
+<h3>Abonnement</h3><div class="card"><p class="price"><b>34,90 €</b> par mois, tout compris</p><ul class="ticks"><li>Appareil loué, échangé en cas de panne</li><li>Un rouleau préparé par la pharmacie tous les 14 jours</li><li>Alertes aux proches et aux soignants</li></ul><p class="sub">Prélèvement le 5 de chaque mois. Selon le contrat, la mutuelle peut en rembourser une partie.</p></div>
+<h3>Démonstration</h3><div class="card"><p class="sub">Simulez ce que reçoit la famille.</p><div class="dbtns" style="margin-top:10px">${DEMO}</div><div class="acts"><button class="link" data-a="intro">Revoir l'introduction</button><button class="link" data-a="reset">Réinitialiser</button></div></div>
+<p class="note">Démonstration du projet Pilea, ENSAM, groupe 35. Personnes, ordonnance et numéros fictifs.</p>`;
+}
+
+const TABS = [['accueil', 'Accueil', I.home], ['suivi', 'Suivi', I.chart], ['alertes', 'Alertes', I.bell], ['traitement', 'Traitement', I.roll], ['profil', 'Profil', I.user]];
+const V = {accueil: vAccueil, suivi: vSuivi, alertes: vAlertes, traitement: vTraitement, profil: vProfil};
+function cadre() {
+  const inner = (V[S.tab] || vAccueil)();
+  const nb = S.tab === 'alertes' ? 0 : nonLues();
+  const net = S.offline ? '<span class="dot off"></span>Hors réseau' : '<span class="dot"></span>Pilea en ligne';
+  return `<header class="top"><div class="logo">${LOGO}<span>Pilea</span></div><button class="chip" data-a="tab" data-v="profil" aria-label="État de l'appareil : ${S.offline ? 'hors réseau' : 'en ligne'}">${net}</button></header>
+<main class="main" id="main" data-tab="${S.tab}">${inner}</main>
+<nav class="tabs" aria-label="Navigation">${TABS.map(([id, lab, ic]) => `<button data-a="tab" data-v="${id}"${S.tab === id ? ' aria-current="page"' : ''}>${ic}${id === 'alertes' && nb ? `<span class="badge">${nb}</span>` : ''}<span>${lab}</span></button>`).join('')}</nav>`;
+}
+
+/* ---------- Écran de Jeanne (gros caractères) ---------- */
+function vPatient() {
+  const es = auj(), nx = prochaine(), att = es.find(x => x.e.st === 'attente');
+  const LP = {pris: 'Prise', retard: 'Prise', oubli: 'Oubliée', attente: 'Maintenant'};
+  const tiles = es.map(({d, e}) => `<div class="tile ${e.st}"><span class="ico ${e.st}">${ICS[e.st]}</span><b>${d.nom}</b><span>${e.st === 'avenir' ? 'à ' + hm(e.t) : LP[e.st]}</span></div>`).join('');
+  const n = nx.d.meds.length;
+  const carte = att
+    ? `<section class="next now"><p>C'est l'heure de la prise du ${nomDose(att.d)}</p><b class="big">${hm(att.e.t)}</b><p>Prenez le sachet dans le bac de Pilea, puis appuyez sur le bouton.</p><button class="pbtn pri" data-a="jaipris" data-v="${att.e.k}">${I.check}J'ai pris mes médicaments</button></section>`
+    : `<section class="next"><p>Prochaine prise</p><b class="big">${hm(nx.e.t)}</b><p>${cap(nx.quand)}, ${n} médicament${n > 1 ? 's' : ''}. Pilea sonnera et vous donnera le sachet.</p></section>`;
+  const voix = 'speechSynthesis' in window ? `<button class="pbtn" data-a="ecouter">${I.speaker}Écouter</button>` : '';
+  return `<div class="pv"><header class="top"><div class="logo">${LOGO}<span>Pilea</span></div><button class="chip" data-a="role" data-v="proche">Vue proche</button></header>
+<main class="main" id="main" data-tab="patient"><p class="date">${cap(jour(new Date()))}</p><h2>Bonjour Jeanne</h2>${carte}<h3>Aujourd'hui</h3><div class="tiles">${tiles}</div>
+<div class="pacts">${voix}<button class="pbtn" data-a="call" data-v="sophie">${I.phone}Appeler Sophie</button><button class="pbtn" data-a="souci">${I.help}J'ai un souci avec Pilea</button></div>
+<p class="note">Démonstration : personnes et ordonnance fictives.</p></main></div>`;
+}
+
+/* ---------- Introduction (premier lancement) ---------- */
+let ob = 0;
+function vIntro() {
+  const steps = [
+    `<div class="pic"><img src="appareil.jpg" alt="Le pilulier Pilea et un rouleau de sachets" width="690" height="760"></div><h2>Pilea veille sur les médicaments de vos proches</h2><p>La pharmacie prépare les doses, Pilea les distribue à l'heure et vous prévient si une prise est oubliée.</p>`,
+    `<h2>Associez l'appareil de Jeanne</h2><p>Saisissez le code inscrit sous l'appareil et sur le contrat d'abonnement.</p><div class="field"><label for="code">Code de l'appareil</label><input id="code" value="PIL-4821" autocomplete="off" spellcheck="false"></div><p class="sub" style="margin-top:8px">Code d'exemple pour la démonstration.</p>`,
+    `<h2>Vos alertes et vos données</h2><ul><li>Vous êtes prévenue si Jeanne ne confirme pas une prise.</li><li>Les données sont hébergées chez un hébergeur certifié pour les données de santé (HDS).</li><li>Jeanne et vous pouvez retirer votre accord à tout moment, dans Profil.</li></ul><p class="lab">Qui utilise ce téléphone ?</p><div class="seg" role="group"><button data-a="obRole" data-v="proche" aria-pressed="${S.role === 'proche'}">Un proche</button><button data-a="obRole" data-v="patient" aria-pressed="${S.role === 'patient'}">Jeanne</button></div>`
+  ];
+  const lab = ['Commencer', 'Associer', 'Accepter et continuer'][ob];
+  const ret = pos > 0 ? `<button class="bk" data-a="obBack" aria-label="Retour">${I.back}<span>Retour</span></button>` : '<span></span>';
+  return `<div class="ob"><div class="obtop">${ret}<button class="skip" data-a="obFin">Passer</button></div><div class="grow">${steps[ob]}</div><div class="dots">${[0, 1, 2].map(i => `<i class="${i === ob ? 'on' : ''}"></i>`).join('')}</div><button class="btn pri wide" data-a="obNext">${lab}</button></div>`;
+}
+
+/* ---------- Affichage ---------- */
+function render() {
+  $('#phone').style.setProperty('--z', S.z);
+  const app = $('#app'), m = $('#main'), vue = S.role === 'patient' ? 'patient' : S.tab;
+  const keep = m && m.dataset.tab === vue ? m.scrollTop : 0;
+  if (!S.onboarded) app.innerHTML = vIntro();
+  else if (S.role === 'patient') app.innerHTML = vPatient();
+  else app.innerHTML = cadre();
+  const m2 = $('#main');
+  if (m2) m2.scrollTop = keep;
+  save();
+}
+
+let pt;
+function push(type, titre, texte) {
+  const el = $('#push');
+  el.innerHTML = `<span class="ico ${type}">${ICT[type] || I.info}</span><div><b>${esc(titre)}</b><p>${esc(texte)}</p></div>`;
+  el.hidden = false;
+  clearTimeout(pt);
+  pt = setTimeout(() => { el.hidden = true; }, 6500);
+  try { if (navigator.vibrate) navigator.vibrate(160); } catch (e) {}
+}
+function sheet(html, o = {}) {
+  $('#sheet').innerHTML = `<div class="scrim" data-a="close"><div class="sheet${o.big ? ' big' : ''}" role="dialog" aria-modal="true" aria-label="${o.label || 'Détail'}" tabindex="-1">${html}${o.foot || '<button class="btn wide" data-a="close">Fermer</button>'}</div></div>`;
+  const f = o.big ? $('.sheet') : $('.sheet input, .sheet a, .sheet button');
+  if (f) f.focus();
+}
+const fermer = () => { $('#sheet').innerHTML = ''; };
+
+/* Bilan des 14 derniers jours tel que le recevrait le médecin */
+function bilanHtml() {
+  const a = addDays(today0(), -13), st = stats(-13, 0);
+  const par = DOSES.map(d => {
+    let n = 0, ok = 0, ret = 0, oub = 0;
+    for (let off = -13; off <= 0; off++) {
+      const e = etat(off, d);
+      if (e.st === 'avenir' || e.st === 'attente') continue;
+      n++;
+      if (e.st === 'oubli') oub++; else { ok++; if (e.st === 'retard') ret++; }
+    }
+    return `<tr><th scope="row">${d.nom}, ${pad(d.h)} h</th><td>${ok} sur ${n}</td><td>${ret}</td><td>${oub}</td></tr>`;
+  }).join('');
+  const evts = [];
+  for (let off = 0; off >= -13; off--) for (const d of DOSES) {
+    const e = etat(off, d);
+    if (e.st === 'oubli') evts.push(`<li><span class="ico oubli">${I.x}</span><div><b>${cap(jour(e.t))}, ${d.nom.toLowerCase()}</b><div class="sub">Prise de ${hm(e.t)} non confirmée, famille prévenue à ${hm(alerteA(e))}${e.regle ? ' · vérifiée auprès de Jeanne' : ''}</div></div></li>`);
+    else if (e.st === 'retard') evts.push(`<li><span class="ico retard">${I.clock}</span><div><b>${cap(jour(e.t))}, ${d.nom.toLowerCase()}</b><div class="sub">Prise de ${hm(e.t)} confirmée à ${hm(prisA(e))}, ${e.min} min après l'heure</div></div></li>`);
+  }
+  const ttt = DOSES.map(d => `<li><b>${d.nom}, ${pad(d.h)} h</b> : ${d.meds.map(m => m[0]).join(', ')}</li>`).join('');
+  return `<div class="bil">
+<p class="lab" style="margin-top:0">Aperçu · démonstration, rien n'est envoyé</p>
+<h3>Bilan de suivi des prises</h3>
+<p class="sub">Jeanne Martin, 82 ans · du ${jc(a)} au ${jc(today0())}<br>Pour le Dr Paul Bernard, médecin traitant</p>
+<div class="kpis"><div><b>${st.pct} %</b><span>des prises confirmées</span></div><div><b>${st.pctH} %</b><span>à l'heure</span></div><div><b>${st.oub}</b><span>oubli${st.oub > 1 ? 's' : ''}</span></div></div>
+<p class="sub">${st.ok} prises confirmées sur ${st.n} attendues, dont ${st.ret} en retard.</p>
+<h4>Par moment de la journée</h4>
+<table class="tbl"><thead><tr><th></th><th>Confirmées</th><th>En retard</th><th>Oublis</th></tr></thead><tbody>${par}</tbody></table>
+<h4>Jour par jour</h4>
+<div class="grid" role="img" aria-label="Grille des prises sur 14 jours">${grilleHtml()}</div>
+<h4>À signaler</h4>
+${evts.length ? `<ul class="evts">${evts.join('')}</ul>` : '<p>Aucun retard ni oubli sur la période.</p>'}
+<h4>Traitement suivi</h4>
+<ul class="ttt">${ttt}</ul>
+<p class="note" style="text-align:left">Source : confirmations de l'appareil Pilea PIL-29-00418, sachets vérifiés par QR code. Ce bilan informe le médecin ; il ne remplace ni une consultation ni un avis médical. Envoi uniquement avec l'accord de Jeanne. Personnes et ordonnance fictives.</p>
+</div>`;
+}
+
+function appel(v) {
+  const c = DIR[v] || S.contacts.find(x => x.id === v);
+  if (!c) return;
+  const role = S.role === 'patient' && c.roleP ? c.roleP : c.role;
+  sheet(`<h3>${esc(c.nom)}</h3><p class="sub">${esc(role)}</p><p class="tel">${esc(c.tel)}</p><a class="btn pri wide" href="tel:${esc(c.tel.replace(/\s/g, ''))}">${I.phone}Appeler</a><p class="note">Numéro fictif : la démonstration ne passe aucun appel.</p>`);
+}
+
+/* Prise visée par une simulation : celle qui sonne, sinon la prochaine, sinon celle du soir */
+function cible() {
+  const es = auj();
+  return es.find(x => x.e.st === 'attente') || es.find(x => x.e.st === 'avenir') || es[es.length - 1];
+}
+
+function parler() {
+  const att = auj().find(x => x.e.st === 'attente'), nx = prochaine();
+  const txt = att
+    ? `C'est l'heure de votre prise du ${nomDose(att.d)}. Prenez le sachet dans le bac de Pilea, puis appuyez sur le bouton.`
+    : `Bonjour Jeanne. Nous sommes ${jour(new Date())}. Votre prochaine prise est ${nx.quand}, à ${nx.e.t.getHours()} heures. Pilea sonnera et vous donnera le sachet.`;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(txt);
+    u.lang = 'fr-FR'; u.rate = 0.9;
+    speechSynthesis.speak(u);
+    push('info', 'Lecture à voix haute', txt);
+  } catch (e) { push('info', 'Lecture impossible', 'Ce navigateur ne lit pas le texte à voix haute.'); }
+}
+
+/* ---------- Navigation par l'adresse (#accueil, #suivi, #alertes, #traitement, #profil, #patient) ---------- */
+const NOMS = ['accueil', 'suivi', 'alertes', 'traitement', 'profil', 'patient'];
+function fromHash() {
+  const h = location.hash.slice(1);
+  if (!NOMS.includes(h)) return false;
+  if (h === 'patient') { if (S.role === 'patient') return false; S.role = 'patient'; return true; }
+  if (S.role === 'proche' && S.tab === h) return false;
+  S.role = 'proche'; S.tab = h; return true;
+}
+
+/* ---------- Historique : Retour revient à l'écran précédent ----------
+   Chaque écran visité est une entrée de la pile NAV, recopiée dans l'historique du navigateur.
+   Ainsi la flèche de l'appli, le bouton Retour du téléphone et le geste de retour font la même chose. */
+const SID = Math.random().toString(36).slice(2);   /* distingue les entrées de cette page de celles d'une page rechargée */
+let NAV = [], pos = -1;
+const cur = () => S.onboarded ? {r: S.role === 'patient' ? 'patient' : 'proche', t: S.tab} : {ob};
+const cle = v => 'ob' in v ? 'ob' + v.ob : v.r === 'patient' ? 'patient' : v.t;
+const adresse = v => '#' + ('ob' in v ? 'intro' : v.r === 'patient' ? 'patient' : v.t);
+function remember(remplace) {                            /* remplace : l'entrée du navigateur existe déjà (adresse modifiée à la main) */
+  const v = cur(), m = $('#main');
+  if (pos >= 0 && cle(NAV[pos]) === cle(v) && !remplace) return;
+  if (pos >= 0 && m) NAV[pos].y = m.scrollTop;          /* on garde où l'on était dans la page */
+  NAV = NAV.slice(0, pos + 1); NAV.push(v); pos = NAV.length - 1;
+  try { history[remplace ? 'replaceState' : 'pushState']({sid: SID, n: pos}, '', adresse(v)); } catch (e) {}
+}
+function apply(v) {                                       /* affiche un écran de la pile, sans l'y ajouter */
+  fermer(); $('#push').hidden = true;
+  if ('ob' in v) { S.onboarded = false; ob = v.ob; } else { S.onboarded = true; S.role = v.r; S.tab = v.t; }
+  render();
+  const m = $('#main'); if (m && v.y) m.scrollTop = v.y;
+}
+function back() {
+  if (pos <= 0) return false;
+  pos--; apply(NAV[pos]);
+  try { history.go(-1); } catch (e) {}                    /* l'historique du navigateur suit (popstate alors sans effet) */
+  return true;
+}
+/* Le bouton « Retour » à l'écran n'existe que dans l'introduction (succession d'étapes) ; ailleurs, Retour du téléphone ou du navigateur */
+function go() { remember(); render(); }
+
+/* ---------- Actions ---------- */
+const A = {
+  tab: v => { S.role = 'proche'; S.tab = v; go(v); const m = $('#main'); if (m) m.scrollTop = 0; },
+  role: v => { S.role = v; $('#push').hidden = true; go(v === 'patient' ? 'patient' : S.tab); },
+  zoom: v => { S.z = +v; render(); },
+  delai: v => { S.delai = +v; render(); },
+  call: v => appel(v),
+  close: () => fermer(),
+  pushGo: () => { $('#push').hidden = true; if (S.onboarded && S.role === 'proche') A.tab('alertes'); },
+  regle: k => { S.ov[k] = {...(S.ov[k] || {}), st: 'oubli', regle: true}; fermer(); push('ok', 'C\'est noté', 'L\'alerte est marquée comme vérifiée.'); render(); },
+  simHeure: () => {
+    const c = cible(); S.ov[c.e.k] = {st: 'attente'};
+    push('attente', `Il est ${hm(c.e.t)} : Pilea sonne`, `Démo : le sachet du ${nomDose(c.d)} est sorti. Jeanne doit le prendre, puis appuyer sur le bouton.`); render();
+  },
+  simPrise: () => {
+    const c = cible(); S.ov[c.e.k] = {st: 'pris', min: 3};
+    push('pris', 'Prise confirmée', `Démo : Jeanne a confirmé sa prise du ${nomDose(c.d)} à ${hm(new Date(c.e.t.getTime() + 180000))}. Sachet vérifié par QR code.`); render();
+  },
+  simOubli: () => {
+    const c = cible(); S.ov[c.e.k] = {st: 'oubli'};
+    push('oubli', `Jeanne n'a pas pris sa dose de ${hm(c.e.t)}`, `Démo : alerte envoyée à ${hm(alerteA(c.e))}. Appelez-la ou prévenez Claire.`);
+    if (S.onboarded && S.role === 'proche') A.tab('accueil'); else render();
+  },
+  simRoll: () => {
+    S.rollLow = true; S.rollLowAt = Date.now();
+    const r = rouleau();
+    push('rouleau', 'Rouleau bientôt fini', `Démo : la Pharmacie de la Vallée prépare le prochain rouleau. Plus que ${r.reste} sachet${r.reste > 1 ? 's' : ''}, jusqu'au ${fp(jc(addDays(r.fin, -1)))}`);
+    render();
+  },
+  simNet: () => {
+    S.offline = !S.offline;
+    if (S.offline) {
+      S.extra.push({id: 'n' + Date.now(), type: 'appareil', when: Date.now(), titre: 'Pilea ne répond plus', texte: 'Pas de nouvelles de l\'appareil depuis 20 minutes. Il continue de distribuer les doses ; les confirmations arriveront au retour du réseau.'});
+      push('appareil', 'Pilea ne répond plus', 'Démo : réseau mobile perdu depuis 20 minutes.');
+    } else push('ok', 'Pilea est de nouveau en ligne', 'Les confirmations en attente sont arrivées.');
+    render();
+  },
+  reset: () => { S = {...BASE(), onboarded: S.onboarded, z: S.z}; fermer(); push('info', 'Démonstration réinitialisée', 'Les données fictives reviennent à leur état de départ.'); go('accueil'); },
+  obBack: () => { if (!back() && ob > 0) { ob--; render(); } },
+  intro: () => { S.onboarded = false; ob = 0; go(); },
+  obRole: v => { S.role = v; render(); },
+  obNext: () => {
+    if (ob === 1) {
+      const c = ($('#code') || {}).value || '';
+      if (!/^PIL-?\d{4}$/i.test(c.trim())) { push('oubli', 'Code non reconnu', 'Le code a la forme PIL-1234.'); return; }
+    }
+    if (ob < 2) { ob++; go(); } else A.obFin();
+  },
+  obFin: () => { S.onboarded = true; ob = 0; if (S.role !== 'patient') S.tab = 'accueil'; $('#push').hidden = true; go(); },
+  jaipris: k => { S.ov[k] = {st: 'pris', min: 3}; push('pris', 'Merci Jeanne, c\'est noté', 'Sophie voit que la prise est confirmée.'); render(); },
+  ecouter: () => parler(),
+  souci: () => sheet(`<h3>Que se passe-t-il ?</h3><div class="opts">${['Le sachet n\'est pas sorti', 'Pilea sonne sans arrêt', 'L\'écran est éteint', 'Autre chose'].map(o => `<button class="pbtn" data-a="souciOk">${o}</button>`).join('')}</div>`),
+  souciOk: () => { fermer(); push('info', 'Signalement noté', 'Démo : en vrai, Sophie et la pharmacie seraient prévenues.'); },
+  panne: () => sheet(`<h3>Signaler un problème</h3><p class="sub">L'assistance Pilea vous rappelle. Si l'appareil doit être changé, la pharmacie remet un appareil de remplacement et récupère l'ancien.</p><div class="opts">${['L\'appareil ne sonne pas', 'Un sachet est resté bloqué', 'L\'appareil ne répond plus', 'Autre problème'].map(o => `<button class="btn" data-a="panneOk">${o}</button>`).join('')}</div>`),
+  panneOk: () => { fermer(); push('info', 'Demande enregistrée', 'Démo : aucune demande n\'est envoyée.'); },
+  partage: () => sheet(bilanHtml(), {big: true, label: 'Bilan de suivi', foot: '<div class="sfoot"><button class="btn pri" data-a="bilanOk">Envoyer au Dr Bernard</button><button class="btn" data-a="close">Fermer</button></div>'}),
+  bilanOk: () => { S.bilanAt = Date.now(); fermer(); push('ok', 'Bilan envoyé au Dr Bernard', 'Démo : le bilan des 14 derniers jours serait parti. Rien n\'est réellement envoyé.'); render(); },
+  mesOui: () => { S.mes = true; fermer(); push('ok', 'Partage activé', 'Les prises de Jeanne apparaîtront dans Mon espace santé une fois le service référencé.'); render(); },
+  ajout: () => sheet(`<h3>Ajouter un proche</h3><form id="f-ajout"><div class="field"><label for="c-nom">Nom</label><input id="c-nom" autocomplete="off" required></div><div class="field"><label for="c-lien">Lien avec Jeanne</label><input id="c-lien" placeholder="Petit-fils, voisine…" autocomplete="off"></div><div class="field"><label for="c-tel">Téléphone</label><input id="c-tel" inputmode="tel" autocomplete="off"></div><button class="btn pri wide" type="submit">${I.plus}Ajouter</button></form>`)
+};
+
+/* ---------- Écouteurs ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]');
+  if (!b) return;
+  if (b.classList.contains('scrim') && e.target !== b) return;
+  const f = A[b.dataset.a];
+  if (f) { e.preventDefault(); f(b.dataset.v, b); }
+});
+document.addEventListener('change', e => {
+  const t = e.target, c = t.dataset ? t.dataset.c : null;
+  if (!c) return;
+  if (c === 'canal') { S.canaux[t.dataset.id] = {...(S.canaux[t.dataset.id] || {app: false, sms: true}), [t.dataset.k]: t.checked}; save(); }
+  else if (c === 'escalade') { S.escalade = t.checked; render(); }
+  else if (c === 'mes') {
+    if (t.checked) { t.checked = false; sheet(`<h3>Partager avec Mon espace santé</h3><p>Les prises et les oublis de Jeanne apparaîtront dans son dossier Mon espace santé, où ses soignants peuvent les consulter. Jeanne doit donner son accord, et peut le retirer à tout moment.</p><p class="sub" style="margin-top:8px">Le service doit d'abord être référencé par l'Agence du numérique en santé, après le marquage CE.</p><button class="btn pri wide" data-a="mesOui">Jeanne est d'accord</button>`); }
+    else { S.mes = false; push('info', 'Partage arrêté', 'Plus rien n\'est envoyé à Mon espace santé.'); render(); }
+  }
+});
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.id !== 'f-ajout') return;
+  const nom = $('#c-nom').value.trim(), lien = $('#c-lien').value.trim(), tel = $('#c-tel').value.trim();
+  if (!nom) { $('#c-nom').focus(); return; }
+  const id = 'c' + Date.now();
+  S.contacts.push({id, nom, role: lien || 'Proche', tel: tel || 'non renseigné'});
+  S.canaux[id] = {app: false, sms: true};
+  fermer(); render();
+  push('ok', 'Proche ajouté', `${nom} sera prévenu par SMS en cas d'oubli.`);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fermer(); });
+/* Retour du téléphone, du navigateur ou geste : on suit la pile ; une fenêtre ouverte se ferme d'abord */
+addEventListener('popstate', e => {
+  const st = e.state;
+  if (!st || st.sid !== SID || !NAV[st.n] || st.n === pos) return;
+  if ($('#sheet').innerHTML && st.n < pos) {
+    fermer();
+    try { history.go(pos - st.n); } catch (err) {}        /* on reste sur l'écran, seule la fenêtre se ferme */
+    return;
+  }
+  pos = st.n; apply(NAV[pos]);
+});
+/* Adresse modifiée à la main (#profil…) : un changement dû au Retour porte l'état de notre pile, on l'ignore */
+addEventListener('hashchange', () => {
+  if (history.state && history.state.sid === SID) return;
+  if (fromHash()) { remember(true); render(); }
+});
+const minute = setInterval(() => { if (!$('#sheet').innerHTML && !(document.activeElement && document.activeElement.matches('input'))) render(); }, 60000);
+
+/* ---------- Démarrage (l'état survit à une mise à jour de la page) ---------- */
+const start = d => {
+  if (d && d.v === 1) S = {...BASE(), ...d};
+  fromHash();
+  NAV = [cur()]; pos = 0;
+  try { history.replaceState({sid: SID, n: 0}, '', adresse(NAV[0])); } catch (e) {}
+  render();
+};
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => S);
+if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
+}
+</script>
+<script>
+/* Hors ligne : le service worker garde les fichiers de l'application sur le téléphone */
+if ('serviceWorker' in navigator) addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+</script>
+</body>
+</html>
